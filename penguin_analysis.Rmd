@@ -1,48 +1,44 @@
 ---
-title: "Antarctic Penguin Ecological Analysis"
+title: "Flipper length and body mass in three Antarctic penguin species"
 author: "Kacey Cheng"
-date: "2026-11-15"
 output: html_document
 ---
 
-## 1. Data Preparation & Exploration
+I compared flipper length and body mass within each species. A single fitted line would combine differences between species with variation among birds of the same species.
 
-First, we load the `tidyverse` and `palmerpenguins` packages to inspect the structure and variables of the Antarctic penguin dataset.
-
-```{r setup-and-explore, message=FALSE, warning=FALSE}
-library(tidyverse)
-library(palmerpenguins)
-
-# Inspect the dataset structure and variable types
-glimpse(penguins)
+```{r data, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, error = FALSE)
+raw <- read.csv("data/penguins.csv")
+birds <- raw[complete.cases(raw[c("species", "flipper_length_mm", "body_mass_g")]), ]
+groups <- split(birds, birds$species)
+fits <- lapply(groups, function(d) lm(body_mass_g ~ flipper_length_mm, data = d))
+slope <- vapply(fits, function(fit) unname(coef(fit)[2]), numeric(1))
 ```
 
-## 2. Morphological Visualization
+## Measurements by species
 
-Using a scatter plot with linear trendlines, we examine the allometric relationship between flipper length and body mass across three penguin species.
+I used `r nrow(birds)` of `r nrow(raw)` penguin records with both measurements. The table gives observed medians and the slope of a separate linear regression for each species.
 
-```{r penguin-plot, warning=FALSE, message=FALSE}
-ggplot(data = penguins, aes(x = flipper_length_mm, y = body_mass_g, color = species)) +
-  geom_point(size = 2.5, alpha = 0.8) +
-  geom_smooth(method = "lm", se = FALSE) +
-  labs(
-    title = "Relationship Between Flipper Length and Body Mass in Antarctic Penguins",
-    subtitle = "Data from Palmer Station LTER (Adelie, Chinstrap, and Gentoo)",
-    x = "Flipper Length (mm)",
-    y = "Body Mass (g)",
-    color = "Penguin Species"
-  ) +
-  theme_minimal()
+```{r summary}
+knitr::kable(data.frame(Species=names(groups), Birds=sapply(groups,nrow),
+  Median_flipper_mm=sapply(groups,function(d) median(d$flipper_length_mm)),
+  Median_mass_g=sapply(groups,function(d) median(d$body_mass_g)),
+  Slope_g_per_mm=round(slope,1)), row.names=FALSE)
 ```
 
+```{r figure, fig.width=8, fig.height=5, fig.cap="Each point represents one penguin. Lines show the fitted relationship over the observed flipper lengths for each species."}
+colours <- c(Adelie="#23766b", Chinstrap="#bb552f", Gentoo="#50528d")
+plot(birds$flipper_length_mm, birds$body_mass_g, pch=16,
+     col=adjustcolor(colours[birds$species],alpha.f=.55),
+     xlab="Flipper length (mm)", ylab="Body mass (g)")
+for (sp in names(groups)) {
+  length_range <- range(groups[[sp]]$flipper_length_mm)
+  lines(length_range,predict(fits[[sp]],data.frame(flipper_length_mm=length_range)),
+        col=colours[sp],lwd=2)
+}
+legend("topleft",names(colours),col=colours,pch=16,bty="n")
+```
 
-## 3. Key Findings & Conclusion
+Gentoo penguins had the highest median mass and flipper length in this sample. Within the Gentoo group, a 1 mm difference in flipper length corresponded to an estimated `r round(slope["Gentoo"],1)` g difference in fitted body mass. This comparison uses measurements from different birds. Tracking growth would require repeated measurements on the same individuals.
 
-
-
-* **Species Comparison**: 
-Gentoo penguins exhibit the largest body size among the three species, with flipper lengths ranging from 210 to 230 mm and body mass between 4,000 and 6,000 g.
-
-* **Allometric Trend**: 
-Flipper length and body mass show a strong positive linear correlation across all species. For Gentoo penguins, the regression slope is approximately 70 g/mm, indicating a substantial gain in body mass per millimeter of flipper growth.
-
+**Data:** Gorman, Williams and Fraser (2014), [Palmer Archipelago penguin study](https://doi.org/10.1371/journal.pone.0090081). I used the [palmerpenguins data table](https://allisonhorst.github.io/palmerpenguins/) and included a CSV copy for reproducibility.

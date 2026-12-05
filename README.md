@@ -1,17 +1,7 @@
-# data-analysis
+# Flipper length and body mass in Antarctic penguins
 
-# Antarctic Penguin Ecological Analysis
+I compared Adélie, Chinstrap and Gentoo penguins using Palmer Archipelago measurements. Gentoo had the highest median body mass. I fitted a separate line for each species to examine how mass varied with flipper length within the group.
 
-## Project Background & Objectives
-This project explores morphological traits and allometric relationships among three Antarctic penguin species (*Adelie*, *Chinstrap*, and *Gentoo*) using the `palmerpenguins` ecological dataset. The primary objective is to quantify species-level body size differences and evaluate how flipper length scales with body mass.
+[Read the report and see the fitted lines](https://acaitx00-coder.github.io/data-analysis/penguin_analysis.html)
 
-## Tools
-* **Language**: R
-* **Packages**: `tidyverse` (data wrangling & `ggplot2` visualization), `palmerpenguins`, `rmarkdown`
-
-## Key Findings
-* **Species Divergence**: Gentoo penguins are significantly larger than Adelie and Chinstrap species, with flipper lengths of 210–230 mm and body mass of 4,000–6,000 g.
-* **Positive Allometry**: Flipper length strongly correlates with body mass across all species (regression slope $\approx 70\text{ g/mm}$ for Gentoo).
-
-## Full Analysis Report
-[view the interactive HTML report at ➡](https://acaitx00-coder.github.io/data-analysis/penguin_analysis.html)**
+The report reads the bundled CSV and calculates the sample sizes, medians and slopes. From the repository root, run `rmarkdown::render("penguin_analysis.Rmd")` in R. [Data source and attribution](https://allisonhorst.github.io/palmerpenguins/)
